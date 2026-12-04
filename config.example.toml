@@ -1,0 +1,42 @@
+# Example configuration for dns-anomaly-detector.
+# Copy to config.toml and adjust as needed. Every key is optional.
+
+[capture]
+# Leave unset to let the capture library choose an interface.
+# interface = "Wi-Fi"
+bpf_filter = "udp port 53 or tcp port 53"
+
+[detectors.entropy]
+enabled = true
+min_label_length = 12
+entropy_threshold = 3.6
+require_digit = true
+cooldown = 600
+# Domains and suffixes that should never be scored.
+allowlist = ["google.com", "microsoft.com", "github.com", "cloudflare.com"]
+
+[detectors.tunneling]
+enabled = true
+max_qname_length = 100
+max_label_length = 50
+max_labels = 5
+suspicious_qtypes = ["TXT", "NULL", "ANY", "AXFR", "IXFR"]
+cooldown = 600
+
+[detectors.nxdomain]
+enabled = true
+window = 300
+min_queries = 20
+ratio_threshold = 0.6
+cooldown = 600
+
+[detectors.beaconing]
+enabled = true
+min_samples = 8
+max_cv = 0.15
+min_interval = 5
+max_interval = 3600
+cooldown = 900
+
+[reporting]
+min_severity = "low"
