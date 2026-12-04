@@ -9,6 +9,7 @@ converts every DNS message into a normalized event, and runs a set of
 independent detectors over the stream.
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
+![CI](https://github.com/poppy53l/dns-anomaly-detector/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## Features
