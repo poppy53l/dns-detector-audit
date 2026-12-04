@@ -20,7 +20,7 @@ from .detectors import (
     TunnelingDetector,
 )
 from .engine import DetectionEngine
-from .models import Alert, Severity, severity_rank
+from .models import Severity, severity_rank
 from .reporting import JsonlWriter, format_alert, format_summary
 
 
@@ -100,7 +100,7 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=(
             "Examples:\n"
             "  dns-anomaly-detector analyze samples/demo.pcap\n"
-            "  dns-anomaly-detector capture --iface \"Wi-Fi\" --duration 60\n"
+            '  dns-anomaly-detector capture --iface "Wi-Fi" --duration 60\n'
             "  dns-anomaly-detector interfaces"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,

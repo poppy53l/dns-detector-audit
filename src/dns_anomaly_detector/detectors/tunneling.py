@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from .base import Detector
-
 from ..models import Alert, DnsEvent, Severity
 from ..parser import QTYPE_NAMES
+from .base import Detector
 from .entropy import shannon_entropy
 
 
@@ -63,8 +62,7 @@ class TunnelingDetector(Detector):
         if longest_label >= self._max_label_length:
             score += 30.0
             reasons.append(
-                f"label is {longest_label} characters "
-                f"(limit {self._max_label_length})"
+                f"label is {longest_label} characters (limit {self._max_label_length})"
             )
 
         if len(labels) > self._max_labels:
@@ -80,8 +78,7 @@ class TunnelingDetector(Detector):
         if len(leading_label) >= 20 and leading_entropy >= 3.5:
             score += 20.0
             reasons.append(
-                f"leading label looks encoded "
-                f"({leading_entropy:.2f} bits/char)"
+                f"leading label looks encoded ({leading_entropy:.2f} bits/char)"
             )
 
         if score < 50.0:

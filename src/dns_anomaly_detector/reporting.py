@@ -20,7 +20,8 @@ def format_alert(alert: Alert) -> str:
     ]
     if alert.evidence:
         rendered = ", ".join(
-            f"{key}={value}" for key, value in alert.evidence.items()
+            f"{key}={value}"
+            for key, value in alert.evidence.items()
             if key != "reasons"
         )
         if rendered:
@@ -62,7 +63,7 @@ class JsonlWriter:
         self._path = path
         self._handle = None
 
-    def __enter__(self) -> "JsonlWriter":
+    def __enter__(self) -> JsonlWriter:
         if self._path is not None:
             self._path.parent.mkdir(parents=True, exist_ok=True)
             self._handle = self._path.open("w", encoding="utf-8")

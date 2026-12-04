@@ -52,9 +52,7 @@ class BeaconingDetector(Detector):
             return []
 
         key = (event.src_ip, event.qname)
-        timestamps = self._history.setdefault(
-            key, deque(maxlen=self._max_samples)
-        )
+        timestamps = self._history.setdefault(key, deque(maxlen=self._max_samples))
         timestamps.append(event.timestamp)
         if len(timestamps) < self._min_samples:
             return []
@@ -62,7 +60,7 @@ class BeaconingDetector(Detector):
         values = list(timestamps)
         deltas = [
             later - earlier
-            for earlier, later in zip(values, values[1:])
+            for earlier, later in zip(values, values[1:], strict=False)
             if later > earlier
         ]
         if len(deltas) < self._min_samples - 1:
