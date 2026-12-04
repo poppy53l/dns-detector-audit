@@ -1,0 +1,4 @@
+# Normalize text files to LF on checkout; keep captures binary.
+* text=auto eol=lf
+*.pcap binary
+*.pcapng binary
