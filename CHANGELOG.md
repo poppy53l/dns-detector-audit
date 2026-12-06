@@ -39,8 +39,8 @@ All notable changes to this project are recorded here. The format follows
 
 - Corpus validation rejects a malformed source row containing a comma-separated
   list of hostnames instead of treating it as a query name.
-- Detector severity bands for tunneling are expressed relative to `min_score`,
-  so a lowered threshold still produces a documented severity.
+- Tunneling severity now derives from the structural score bands (>= 80 high,
+  >= 60 medium, otherwise low) independently of `min_score`.
 
 ## 1.0.0 - 2026-12-06
 
