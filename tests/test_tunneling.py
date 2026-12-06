@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from dns_anomaly_detector.detectors import TunnelingDetector
-from dns_anomaly_detector.models import DnsEvent
+from dns_detector_audit.detectors import TunnelingDetector
+from dns_detector_audit.models import DnsEvent
 
 ENCODED = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6"
 LONG_TUNNEL_NAME = f"{ENCODED}.chunk1.chunk2.chunk3.exfil.example.net"

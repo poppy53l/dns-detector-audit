@@ -19,7 +19,8 @@ class TunnelingDetector(Detector):
     * record types commonly abused for tunneling (``TXT``, ``NULL``, ``ANY``),
     * a long, high-entropy leading label.
 
-    A query is reported once its combined score reaches 50.
+    A query is reported once its combined score reaches ``min_score``
+    (50 by default).
     """
 
     name = "tunneling"
@@ -31,21 +32,30 @@ class TunnelingDetector(Detector):
         max_label_length: int = 50,
         max_labels: int = 5,
         suspicious_qtypes: tuple[str, ...] = ("TXT", "NULL", "ANY", "AXFR", "IXFR"),
+        min_score: float = 50.0,
         cooldown: float = 600.0,
     ) -> None:
         super().__init__(cooldown)
+        if not 0.0 <= min_score <= 130.0:
+            raise ValueError("min_score must be between 0 and 130")
         self._max_qname_length = int(max_qname_length)
         self._max_label_length = int(max_label_length)
         self._max_labels = int(max_labels)
         self._suspicious_qtypes = {qtype.upper() for qtype in suspicious_qtypes}
+        self._min_score = float(min_score)
 
-    def observe(self, event: DnsEvent) -> list[Alert]:
+    def evaluate(self, event: DnsEvent) -> tuple[float, list[str]]:
+        """Return the structural score and the reasons that produced it.
+
+        Scoring is pure: it reads only the event and the configured limits.
+        That makes it safe to call from the audit, which sweeps the decision
+        threshold across the same code path the detector uses.
+        """
         if event.is_response or not event.qname:
-            return []
-
+            return 0.0, []
         labels = event.labels
         if not labels:
-            return []
+            return 0.0, []
 
         reasons: list[str] = []
         score = 0.0
@@ -81,8 +91,22 @@ class TunnelingDetector(Detector):
                 f"leading label looks encoded ({leading_entropy:.2f} bits/char)"
             )
 
-        if score < 50.0:
+        return score, reasons
+
+    def score(self, event: DnsEvent) -> float:
+        """Return only the structural score for ``event``."""
+        return self.evaluate(event)[0]
+
+    def observe(self, event: DnsEvent) -> list[Alert]:
+        score, reasons = self.evaluate(event)
+        if score <= 0.0 or score < self._min_score:
             return []
+
+        labels = event.labels
+        qname_length = len(event.qname)
+        longest_label = max(len(label) for label in labels)
+        leading_label = labels[0]
+        leading_entropy = shannon_entropy(leading_label)
 
         if score >= 80.0:
             severity = Severity.HIGH

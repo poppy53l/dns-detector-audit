@@ -7,6 +7,10 @@ All detectors consume `DnsEvent` objects (see `models.py`). They do not touch
 the network or the capture layer, which makes them straightforward to test
 and reuse.
 
+This document describes the algorithms. It does not claim that their defaults
+generalize. The measured behavior of the two name-based detectors on real query
+names and a labelled stress set is in [method.md](method.md).
+
 ## Severity and score
 
 Each alert carries:
@@ -64,18 +68,21 @@ accumulates points for structural indicators:
 | Record type in `suspicious_qtypes` | 20 |
 | Leading label is long (≥ 20) and high-entropy (≥ 3.5) | 20 |
 
-The query is reported once the total reaches **50 points**:
+The query is reported once the total reaches `min_score`, which defaults to
+**50 points**. The audit in [method.md](method.md) sweeps this threshold and
+measures what raising it costs.
 
 | Score | Severity |
 |---|---|
 | ≥ 80 | high |
 | ≥ 60 | medium |
-| 50–59 | low |
+| below 60 | low |
 
 **False positives:** DNSSEC-related names, long service-discovery records,
 and some antivirus/telemetry lookups are structurally unusual. Tune the
 length thresholds for your environment, and combine with the entropy signal
-rather than relying on a single indicator.
+rather than relying on a single indicator. The audit shows that at the shipped
+default this heuristic fires on roughly one in 34 real query names.
 
 ## 3. NXDOMAIN ratio detector (`nxdomain`)
 
@@ -130,8 +137,8 @@ consider an allowlist for approved software.
 Subclass `Detector` and implement `observe()`:
 
 ```python
-from dns_anomaly_detector.detectors.base import Detector
-from dns_anomaly_detector.models import Alert, DnsEvent, Severity
+from dns_detector_audit.detectors.base import Detector
+from dns_detector_audit.models import Alert, DnsEvent, Severity
 
 
 class RareTldDetector(Detector):

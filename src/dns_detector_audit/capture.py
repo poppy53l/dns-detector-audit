@@ -53,7 +53,7 @@ def events_from_live(
     """Yield DNS events captured live from a network interface.
 
     Args:
-        interface: Interface name as reported by ``dns-anomaly-detector
+        interface: Interface name as reported by ``dns-detector-audit
             interfaces``. ``None`` lets the capture library pick a default.
         bpf_filter: Berkeley Packet Filter expression.
         duration: Stop after this many seconds.

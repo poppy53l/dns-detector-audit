@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from dns_anomaly_detector.detectors import BeaconingDetector
-from dns_anomaly_detector.models import DnsEvent
+from dns_detector_audit.detectors import BeaconingDetector
+from dns_detector_audit.models import DnsEvent
 
 
 def _feed(

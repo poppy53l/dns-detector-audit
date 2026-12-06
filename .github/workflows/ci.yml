@@ -29,5 +29,13 @@ jobs:
       - name: Install package
         run: pip install -e ".[dev]"
 
+      - name: Check formatting
+        run: |
+          ruff check src tests
+          ruff format --check src tests
+
       - name: Run tests
         run: pytest -q
+
+      - name: Verify published benchmark
+        run: dns-detector-audit audit --check data/benchmark.json

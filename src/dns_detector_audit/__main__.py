@@ -1,4 +1,4 @@
-"""Allow ``python -m dns_anomaly_detector``."""
+"""Allow ``python -m dns_detector_audit``."""
 
 from .cli import main
 

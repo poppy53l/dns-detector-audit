@@ -1,4 +1,4 @@
-# Example configuration for dns-anomaly-detector.
+# Example configuration for dns-detector-audit.
 # Copy to config.toml and adjust as needed. Every key is optional.
 
 [capture]
@@ -21,6 +21,8 @@ max_qname_length = 100
 max_label_length = 50
 max_labels = 5
 suspicious_qtypes = ["TXT", "NULL", "ANY", "AXFR", "IXFR"]
+# Structural score needed to emit an alert (the audit calibrates this).
+min_score = 50
 cooldown = 600
 
 [detectors.nxdomain]

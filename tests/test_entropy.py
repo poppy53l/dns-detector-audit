@@ -6,8 +6,8 @@ from collections.abc import Callable
 
 import pytest
 
-from dns_anomaly_detector.detectors import EntropyDetector, shannon_entropy
-from dns_anomaly_detector.models import DnsEvent
+from dns_detector_audit.detectors import EntropyDetector, shannon_entropy
+from dns_detector_audit.models import DnsEvent
 
 
 def test_entropy_of_uniform_string_is_zero() -> None:

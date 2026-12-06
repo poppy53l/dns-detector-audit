@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 import pytest
 
-from dns_anomaly_detector.models import DnsEvent
+from dns_detector_audit.models import DnsEvent
 
 
 @pytest.fixture

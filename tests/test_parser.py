@@ -5,7 +5,7 @@ from __future__ import annotations
 from scapy.layers.dns import DNS, DNSQR, DNSRR
 from scapy.layers.inet import IP, UDP
 
-from dns_anomaly_detector.parser import parse_packet
+from dns_detector_audit.parser import parse_packet
 
 
 def _query_packet() -> object:

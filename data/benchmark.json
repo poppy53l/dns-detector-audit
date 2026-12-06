@@ -1,0 +1,858 @@
+{
+  "budget": {
+    "combined": 500,
+    "per_100k": 1000,
+    "per_detector": 250
+  },
+  "corpus": {
+    "duplicates": 0,
+    "names": 49999,
+    "path": "data/corpus/umbrella-top-1m-50k.csv.gz",
+    "rows": 49999,
+    "sha256": "51bc77e62b2b823c9dcd70b02b1ce9280760a07b86f738562f6e6cbba79ac17b"
+  },
+  "entropy": {
+    "budget": {
+      "alerts": 250,
+      "met": true
+    },
+    "calibrated": {
+      "alerts": 241,
+      "one_in": 207.4647,
+      "rate_per_100k": 482.0096,
+      "threshold": 4.14
+    },
+    "detector": "entropy",
+    "parameter": "entropy_threshold",
+    "shipped": {
+      "alerts": 2134,
+      "one_in": 23.4297,
+      "rate_per_100k": 4268.0854,
+      "threshold": 3.6
+    },
+    "sweep": [
+      {
+        "alerts": 5914,
+        "threshold": 2.5
+      },
+      {
+        "alerts": 5910,
+        "threshold": 2.55
+      },
+      {
+        "alerts": 5897,
+        "threshold": 2.6
+      },
+      {
+        "alerts": 5886,
+        "threshold": 2.65
+      },
+      {
+        "alerts": 5850,
+        "threshold": 2.7
+      },
+      {
+        "alerts": 5842,
+        "threshold": 2.75
+      },
+      {
+        "alerts": 5807,
+        "threshold": 2.8
+      },
+      {
+        "alerts": 5776,
+        "threshold": 2.85
+      },
+      {
+        "alerts": 5693,
+        "threshold": 2.9
+      },
+      {
+        "alerts": 5625,
+        "threshold": 2.95
+      },
+      {
+        "alerts": 5554,
+        "threshold": 3.0
+      },
+      {
+        "alerts": 5358,
+        "threshold": 3.05
+      },
+      {
+        "alerts": 5169,
+        "threshold": 3.1
+      },
+      {
+        "alerts": 4944,
+        "threshold": 3.15
+      },
+      {
+        "alerts": 4666,
+        "threshold": 3.2
+      },
+      {
+        "alerts": 4440,
+        "threshold": 3.25
+      },
+      {
+        "alerts": 4135,
+        "threshold": 3.3
+      },
+      {
+        "alerts": 3796,
+        "threshold": 3.35
+      },
+      {
+        "alerts": 3406,
+        "threshold": 3.4
+      },
+      {
+        "alerts": 3165,
+        "threshold": 3.45
+      },
+      {
+        "alerts": 2940,
+        "threshold": 3.5
+      },
+      {
+        "alerts": 2422,
+        "threshold": 3.55
+      },
+      {
+        "alerts": 2134,
+        "threshold": 3.6
+      },
+      {
+        "alerts": 1871,
+        "threshold": 3.65
+      },
+      {
+        "alerts": 1537,
+        "threshold": 3.7
+      },
+      {
+        "alerts": 1295,
+        "threshold": 3.75
+      },
+      {
+        "alerts": 1024,
+        "threshold": 3.8
+      },
+      {
+        "alerts": 852,
+        "threshold": 3.85
+      },
+      {
+        "alerts": 678,
+        "threshold": 3.9
+      },
+      {
+        "alerts": 565,
+        "threshold": 3.95
+      },
+      {
+        "alerts": 452,
+        "threshold": 4.0
+      },
+      {
+        "alerts": 348,
+        "threshold": 4.05
+      },
+      {
+        "alerts": 278,
+        "threshold": 4.1
+      },
+      {
+        "alerts": 233,
+        "threshold": 4.15
+      },
+      {
+        "alerts": 181,
+        "threshold": 4.2
+      },
+      {
+        "alerts": 138,
+        "threshold": 4.25
+      },
+      {
+        "alerts": 104,
+        "threshold": 4.3
+      },
+      {
+        "alerts": 80,
+        "threshold": 4.35
+      },
+      {
+        "alerts": 60,
+        "threshold": 4.4
+      },
+      {
+        "alerts": 35,
+        "threshold": 4.45
+      },
+      {
+        "alerts": 25,
+        "threshold": 4.5
+      },
+      {
+        "alerts": 11,
+        "threshold": 4.55
+      },
+      {
+        "alerts": 2,
+        "threshold": 4.6
+      },
+      {
+        "alerts": 0,
+        "threshold": 4.65
+      },
+      {
+        "alerts": 0,
+        "threshold": 4.7
+      },
+      {
+        "alerts": 0,
+        "threshold": 4.75
+      },
+      {
+        "alerts": 0,
+        "threshold": 4.8
+      },
+      {
+        "alerts": 0,
+        "threshold": 4.85
+      },
+      {
+        "alerts": 0,
+        "threshold": 4.9
+      },
+      {
+        "alerts": 0,
+        "threshold": 4.95
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.0
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.05
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.1
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.15
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.2
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.25
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.3
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.35
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.4
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.45
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.5
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.55
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.6
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.65
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.7
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.75
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.8
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.85
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.9
+      },
+      {
+        "alerts": 0,
+        "threshold": 5.95
+      },
+      {
+        "alerts": 0,
+        "threshold": 6.0
+      }
+    ]
+  },
+  "features": {
+    "entropy_candidates": 5947,
+    "long_label_ge_50": 879,
+    "long_qname_ge_100": 1305,
+    "many_labels_gt_5": 6384,
+    "max_label_length": 63,
+    "max_qname_length": 242,
+    "mean_qname_length": 27.8997,
+    "names": 49999
+  },
+  "operating_points": [
+    {
+      "budget_per_100k": 100,
+      "entropy": {
+        "alerts": 25,
+        "threshold": 4.5
+      },
+      "tunneling": {
+        "alerts": 0,
+        "min_score": 111.0
+      },
+      "union_alerts": 25
+    },
+    {
+      "budget_per_100k": 250,
+      "entropy": {
+        "alerts": 60,
+        "threshold": 4.4
+      },
+      "tunneling": {
+        "alerts": 0,
+        "min_score": 111.0
+      },
+      "union_alerts": 60
+    },
+    {
+      "budget_per_100k": 500,
+      "entropy": {
+        "alerts": 119,
+        "threshold": 4.28
+      },
+      "tunneling": {
+        "alerts": 108,
+        "min_score": 91.0
+      },
+      "union_alerts": 224
+    },
+    {
+      "budget_per_100k": 1000,
+      "entropy": {
+        "alerts": 241,
+        "threshold": 4.14
+      },
+      "tunneling": {
+        "alerts": 108,
+        "min_score": 91.0
+      },
+      "union_alerts": 346
+    },
+    {
+      "budget_per_100k": 2000,
+      "entropy": {
+        "alerts": 484,
+        "threshold": 3.98
+      },
+      "tunneling": {
+        "alerts": 482,
+        "min_score": 81.0
+      },
+      "union_alerts": 954
+    },
+    {
+      "budget_per_100k": 5000,
+      "entropy": {
+        "alerts": 1248,
+        "threshold": 3.76
+      },
+      "tunneling": {
+        "alerts": 574,
+        "min_score": 61.0
+      },
+      "union_alerts": 1746
+    }
+  ],
+  "stress": {
+    "classes": [
+      {
+        "either": {
+          "calibrated": 1,
+          "shipped": 171
+        },
+        "entropy": {
+          "calibrated": 1,
+          "shipped": 171
+        },
+        "label": "benign",
+        "total": 1000,
+        "tunneling": {
+          "calibrated": 0,
+          "shipped": 0
+        }
+      },
+      {
+        "either": {
+          "calibrated": 133,
+          "shipped": 749
+        },
+        "entropy": {
+          "calibrated": 133,
+          "shipped": 749
+        },
+        "label": "dga",
+        "total": 1000,
+        "tunneling": {
+          "calibrated": 0,
+          "shipped": 0
+        }
+      },
+      {
+        "either": {
+          "calibrated": 527,
+          "shipped": 969
+        },
+        "entropy": {
+          "calibrated": 429,
+          "shipped": 942
+        },
+        "label": "tunnel",
+        "total": 1000,
+        "tunneling": {
+          "calibrated": 230,
+          "shipped": 565
+        }
+      }
+    ],
+    "per_class": 1000,
+    "seed": 20261206
+  },
+  "tunneling": {
+    "budget": {
+      "alerts": 250,
+      "met": true
+    },
+    "calibrated": {
+      "alerts": 108,
+      "one_in": 462.9537,
+      "rate_per_100k": 216.0043,
+      "threshold": 91.0
+    },
+    "detector": "tunneling",
+    "parameter": "min_score",
+    "shipped": {
+      "alerts": 1458,
+      "one_in": 34.2929,
+      "rate_per_100k": 2916.0583,
+      "threshold": 50.0
+    },
+    "sweep": [
+      {
+        "alerts": 9096,
+        "threshold": 20.0
+      },
+      {
+        "alerts": 1823,
+        "threshold": 21.0
+      },
+      {
+        "alerts": 1823,
+        "threshold": 22.0
+      },
+      {
+        "alerts": 1823,
+        "threshold": 23.0
+      },
+      {
+        "alerts": 1823,
+        "threshold": 24.0
+      },
+      {
+        "alerts": 1823,
+        "threshold": 25.0
+      },
+      {
+        "alerts": 1823,
+        "threshold": 26.0
+      },
+      {
+        "alerts": 1823,
+        "threshold": 27.0
+      },
+      {
+        "alerts": 1823,
+        "threshold": 28.0
+      },
+      {
+        "alerts": 1823,
+        "threshold": 29.0
+      },
+      {
+        "alerts": 1823,
+        "threshold": 30.0
+      },
+      {
+        "alerts": 1676,
+        "threshold": 31.0
+      },
+      {
+        "alerts": 1676,
+        "threshold": 32.0
+      },
+      {
+        "alerts": 1676,
+        "threshold": 33.0
+      },
+      {
+        "alerts": 1676,
+        "threshold": 34.0
+      },
+      {
+        "alerts": 1676,
+        "threshold": 35.0
+      },
+      {
+        "alerts": 1676,
+        "threshold": 36.0
+      },
+      {
+        "alerts": 1676,
+        "threshold": 37.0
+      },
+      {
+        "alerts": 1676,
+        "threshold": 38.0
+      },
+      {
+        "alerts": 1676,
+        "threshold": 39.0
+      },
+      {
+        "alerts": 1676,
+        "threshold": 40.0
+      },
+      {
+        "alerts": 1458,
+        "threshold": 41.0
+      },
+      {
+        "alerts": 1458,
+        "threshold": 42.0
+      },
+      {
+        "alerts": 1458,
+        "threshold": 43.0
+      },
+      {
+        "alerts": 1458,
+        "threshold": 44.0
+      },
+      {
+        "alerts": 1458,
+        "threshold": 45.0
+      },
+      {
+        "alerts": 1458,
+        "threshold": 46.0
+      },
+      {
+        "alerts": 1458,
+        "threshold": 47.0
+      },
+      {
+        "alerts": 1458,
+        "threshold": 48.0
+      },
+      {
+        "alerts": 1458,
+        "threshold": 49.0
+      },
+      {
+        "alerts": 1458,
+        "threshold": 50.0
+      },
+      {
+        "alerts": 1262,
+        "threshold": 51.0
+      },
+      {
+        "alerts": 1262,
+        "threshold": 52.0
+      },
+      {
+        "alerts": 1262,
+        "threshold": 53.0
+      },
+      {
+        "alerts": 1262,
+        "threshold": 54.0
+      },
+      {
+        "alerts": 1262,
+        "threshold": 55.0
+      },
+      {
+        "alerts": 1262,
+        "threshold": 56.0
+      },
+      {
+        "alerts": 1262,
+        "threshold": 57.0
+      },
+      {
+        "alerts": 1262,
+        "threshold": 58.0
+      },
+      {
+        "alerts": 1262,
+        "threshold": 59.0
+      },
+      {
+        "alerts": 1262,
+        "threshold": 60.0
+      },
+      {
+        "alerts": 574,
+        "threshold": 61.0
+      },
+      {
+        "alerts": 574,
+        "threshold": 62.0
+      },
+      {
+        "alerts": 574,
+        "threshold": 63.0
+      },
+      {
+        "alerts": 574,
+        "threshold": 64.0
+      },
+      {
+        "alerts": 574,
+        "threshold": 65.0
+      },
+      {
+        "alerts": 574,
+        "threshold": 66.0
+      },
+      {
+        "alerts": 574,
+        "threshold": 67.0
+      },
+      {
+        "alerts": 574,
+        "threshold": 68.0
+      },
+      {
+        "alerts": 574,
+        "threshold": 69.0
+      },
+      {
+        "alerts": 574,
+        "threshold": 70.0
+      },
+      {
+        "alerts": 520,
+        "threshold": 71.0
+      },
+      {
+        "alerts": 520,
+        "threshold": 72.0
+      },
+      {
+        "alerts": 520,
+        "threshold": 73.0
+      },
+      {
+        "alerts": 520,
+        "threshold": 74.0
+      },
+      {
+        "alerts": 520,
+        "threshold": 75.0
+      },
+      {
+        "alerts": 520,
+        "threshold": 76.0
+      },
+      {
+        "alerts": 520,
+        "threshold": 77.0
+      },
+      {
+        "alerts": 520,
+        "threshold": 78.0
+      },
+      {
+        "alerts": 520,
+        "threshold": 79.0
+      },
+      {
+        "alerts": 520,
+        "threshold": 80.0
+      },
+      {
+        "alerts": 482,
+        "threshold": 81.0
+      },
+      {
+        "alerts": 482,
+        "threshold": 82.0
+      },
+      {
+        "alerts": 482,
+        "threshold": 83.0
+      },
+      {
+        "alerts": 482,
+        "threshold": 84.0
+      },
+      {
+        "alerts": 482,
+        "threshold": 85.0
+      },
+      {
+        "alerts": 482,
+        "threshold": 86.0
+      },
+      {
+        "alerts": 482,
+        "threshold": 87.0
+      },
+      {
+        "alerts": 482,
+        "threshold": 88.0
+      },
+      {
+        "alerts": 482,
+        "threshold": 89.0
+      },
+      {
+        "alerts": 482,
+        "threshold": 90.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 91.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 92.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 93.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 94.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 95.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 96.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 97.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 98.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 99.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 100.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 101.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 102.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 103.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 104.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 105.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 106.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 107.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 108.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 109.0
+      },
+      {
+        "alerts": 108,
+        "threshold": 110.0
+      },
+      {
+        "alerts": 0,
+        "threshold": 111.0
+      }
+    ]
+  },
+  "union": {
+    "calibrated": {
+      "alerts": 346,
+      "rate_per_100k": 692.0138
+    },
+    "shipped": {
+      "alerts": 3358,
+      "rate_per_100k": 6716.1343
+    }
+  }
+}

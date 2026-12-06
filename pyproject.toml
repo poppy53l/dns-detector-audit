@@ -3,14 +3,21 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dns-anomaly-detector"
-version = "0.1.0"
-description = "Passive DNS traffic analyzer that detects tunneling, DGA domains, NXDOMAIN bursts and beaconing behavior."
+name = "dns-detector-audit"
+version = "2.0.0"
+description = "Measure DNS name detectors against real query names: alert yield, threshold calibration, and detection cost."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "poppy53l" }]
-keywords = ["dns", "network-security", "anomaly-detection", "pcap", "scapy"]
+keywords = [
+    "dns",
+    "network-security",
+    "measurement",
+    "anomaly-detection",
+    "alert-calibration",
+    "python",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
@@ -28,7 +35,7 @@ dependencies = ["scapy>=2.5.0"]
 dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6"]
 
 [project.scripts]
-dns-anomaly-detector = "dns_anomaly_detector.cli:main"
+dns-detector-audit = "dns_detector_audit.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

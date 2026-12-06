@@ -1,57 +1,117 @@
-# DNS Anomaly Detector
+# Do DNS detectors survive real traffic?
 
-A passive DNS traffic analyzer that flags suspicious resolution behavior:
-algorithmically generated domains, DNS tunneling, NXDOMAIN bursts, and
-periodic beaconing.
+A measurement study of the two name-based heuristics in this repository, run
+over 49,999 real query names from the Cisco Umbrella top-1M list and a labelled
+stress set.
 
-It reads existing `pcap`/`pcapng` captures or listens on a live interface,
-converts every DNS message into a normalized event, and runs a set of
-independent detectors over the stream.
+The short answer: at the shipped defaults, one in fifteen real query names
+triggers an alert. Calibrating the pair to a 1% alert budget removes 90% of
+those alerts, but on the stress set DGA recall falls from 74.9% to 13.3% and
+tunnel recall from 96.9% to 52.7%. That trade-off is the point of the project;
+the analyzer is the instrument, the measurement is the result.
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
-![CI](https://github.com/poppy53l/dns-anomaly-detector/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/poppy53l/dns-detector-audit/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-## Features
+## Result
 
-- **Offline and live analysis** — replay a capture file or monitor an
-  interface in real time.
-- **Four independent detectors** — entropy/DGA, tunneling shape, NXDOMAIN
-  ratio, and beaconing regularity.
-- **Severity scoring** — every finding gets a 0–100 score and a severity
-  level (`low`, `medium`, `high`, `critical`).
-- **Alert de-duplication** — per-key cooldowns keep repeated activity from
-  flooding the output.
-- **TOML configuration** — thresholds, allowlists, and output settings are
-  configurable without code changes.
-- **JSON Lines output** — machine-readable alerts for pipelines and SIEM
-  ingestion.
-- **Typed, tested package** — `src/` layout, type hints, and a pytest suite.
+Measured on the committed corpus at the default settings and at a combined
+budget of 1,000 alerts per 100,000 names:
 
-## Detection methods
+| Measurement | Shipped defaults | Calibrated to 1% |
+|---|---:|---:|
+| Real names with any alert | 3,358 / 49,999 (6.72%, 1 in 15) | 346 (0.69%, 1 in 144) |
+| `entropy` alerts | 2,134 (4.27%, 1 in 23) | 241 (0.48%, 1 in 207) |
+| `tunneling` alerts | 1,458 (2.92%, 1 in 34) | 108 (0.22%, 1 in 463) |
+| DGA recall on stress set | 74.9% | 13.3% |
+| Tunnel recall on stress set (either detector) | 96.9% | 52.7% |
+| Benign hard negatives flagged on stress set | 17.1% | 0.1% |
 
-| Detector | Signal | Default trigger |
-|---|---|---|
-| `entropy` | Random-looking leading label (DGA) | length ≥ 12, entropy ≥ 3.6 bits/char, contains a digit |
-| `tunneling` | Long or encoded query shape | combined score ≥ 50 from length, label count, record type, entropy |
-| `nxdomain` | Failed lookups per client | ≥ 20 responses and ≥ 60% NXDOMAIN in a 300 s window |
-| `beaconing` | Fixed-interval polling | ≥ 8 queries, coefficient of variation ≤ 0.15 |
+Calibration moves `entropy_threshold` from `3.6` to `4.14` bits/char and
+`min_score` from `50` to `91` score points.
 
-See [docs/detection-methods.md](docs/detection-methods.md) for the scoring
-details, tuning guidance, and known false positives.
+The two heuristics are not equally responsible for the problem. At defaults,
+`entropy` alone fires on one name in 23, and most of its alerts are
+high-entropy names that look like the CDN and tracking identifiers in the
+stress set's benign class. `tunneling` fires on one name in 34, driven by the
+same structures that make real service-discovery names long: 12.77% of the
+corpus has more than five labels.
 
-## Requirements
+## Calibration curve
 
-- Python 3.11 or newer
-- **Npcap** for live capture on Windows (Npcap is already required by Wireshark)
-- Administrator/root privileges for live capture
-- No extra driver on Linux/macOS beyond libpcap
+The budget is a rate per 100,000 names, split equally across both detectors.
+Each row is the lowest threshold on a fixed grid that keeps that detector inside
+its share. Alert counts are against the 49,999-name corpus.
 
-## Installation
+| Budget per 100k | `entropy_threshold` | entropy alerts | `min_score` | tunneling alerts | union |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 4.50 | 25 | 111 | 0 | 25 |
+| 250 | 4.40 | 60 | 111 | 0 | 60 |
+| 500 | 4.28 | 119 | 91 | 108 | 224 |
+| 1,000 | 4.14 | 241 | 91 | 108 | 346 |
+| 2,000 | 3.98 | 484 | 81 | 482 | 954 |
+| 5,000 | 3.76 | 1,248 | 61 | 574 | 1,746 |
+
+Two details are visible here and are worth stating rather than smoothing over:
+
+- The tunneling score moves in coarse steps. At the tightest budgets the next
+  threshold above the budget is above every observed score, so the detector is
+  switched off rather than tuned. The audit reports that instead of pretending
+  a continuous trade-off exists.
+- The union is always below the sum because some names fire both detectors.
+
+## What the stress set shows
+
+The stress set has 1,000 generated names per class. Counts are
+`shipped -> calibrated` at the default budget.
+
+| Class | `entropy` | `tunneling` | either |
+|---|---:|---:|---:|
+| benign | 171 -> 1 | 0 -> 0 | 171 -> 1 |
+| dga | 749 -> 133 | 0 -> 0 | 749 -> 133 |
+| tunnel | 942 -> 429 | 565 -> 230 | 969 -> 527 |
+
+The `tunnel` row explains why the union matters: `entropy` catches many
+tunnel-shaped names at defaults, so the tunneling detector's own recall (56.5%)
+understates the pair's combined recall (96.9%). After calibration the pair
+still catches 52.7%, but the contribution is now split differently.
+
+The benign class is not a random sample of harmless names. Thirty percent of it
+is deliberately hard: random-looking CDN distribution names and tracking
+identifiers. That is what makes the 17.1% flag rate meaningful rather than
+trivially zero.
+
+The stress set is generated, not captured. It measures the cost of calibration
+under stated assumptions, not real-world malware accuracy. Its generator is
+fully specified in [docs/method.md](docs/method.md).
+
+## Method in brief
+
+1. **Corpus.** Every 20th rank of the Umbrella top-1M list, downloaded
+   2026-12-06: 50,000 sampled rows, 49,999 valid unique names. Names are
+   lower-cased, validated, and deduplicated. The file, its SHA-256, and the one
+   rejected malformed row are documented in
+   [data/corpus/PROVENANCE.md](data/corpus/PROVENANCE.md).
+2. **Scoring.** Each name is scored once by the shipped detector code with
+   cooldowns disabled. The audit imports `EntropyDetector`'s gate and
+   `TunnelingDetector.score()` instead of reimplementing them; a parity test
+   fails if they diverge.
+3. **Budget.** The combined budget is a rate per 100,000 names, split equally
+   between the two detectors. Calibration chooses the lowest threshold on a
+   fixed grid that stays inside each share.
+4. **Stress.** A seeded generator produces labelled benign, DGA, and tunnel
+   names. No capture, no timestamps, no network access, no randomness outside
+   the seed.
+
+Full formulas, grid values, generator rules, and threats to validity are in
+[docs/method.md](docs/method.md).
+
+## Reproduce
 
 ```bash
-git clone https://github.com/poppy53l/dns-anomaly-detector.git
-cd dns-anomaly-detector
+git clone https://github.com/poppy53l/dns-detector-audit.git
+cd dns-detector-audit
 
 python -m venv .venv
 # Windows
@@ -60,221 +120,158 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -e ".[dev]"
+dns-detector-audit audit
 ```
 
-## Quick start
-
-Generate the synthetic demo capture and analyze it:
+The default corpus is committed, so the first run needs no download. To verify
+the published numbers instead of just printing them:
 
 ```bash
-python tools/generate_sample_pcap.py
-dns-anomaly-detector analyze samples/demo.pcap
+dns-detector-audit audit --check data/benchmark.json
 ```
 
-Example output (trimmed):
+`--check` re-runs the audit and compares every field against the committed
+benchmark, excluding the machine-specific corpus path. It exits 1 on drift, and
+CI runs it on Python 3.11 and 3.12.
+
+Useful options:
 
 ```text
-[MEDIUM  ] entropy: High-entropy domain label (possible DGA)
-  source  : 192.168.1.10
-  domain  : j8ht9lgmxg9edn58.com
-  score   : 70.4
-  detail  : Label 'j8ht9lgmxg9edn58' has 3.62 bits/char entropy and is 16 characters long.
-  evidence: label=j8ht9lgmxg9edn58, length=16, entropy=3.625, threshold=3.6
-
-[HIGH    ] beaconing: Regular beaconing to a single domain
-  source  : 192.168.1.12
-  domain  : update.beacon.example.org
-  score   : 100.0
-  detail  : 8 queries with a mean interval of 60.00s and CV 0.000.
-  evidence: samples=8, mean_interval=60.0, stddev=0.0, cv=0.0, max_cv=0.15
-
-[HIGH    ] nxdomain: High NXDOMAIN ratio from a single host
-  source  : 192.168.1.13
-  domain  : ncxvjcnqcn.com
-  score   : 100.0
-  detail  : 20/20 responses were NXDOMAIN (100%) within 300s.
-  evidence: responses=20, nxdomain=20, ratio=1.0, window_seconds=300.0
-
-Summary: 140 events | 70 queries | 70 responses | 11 alerts shown | by severity: medium=8, high=3 | 0.05s
+--corpus PATH          corpus file (CSV or one name per line, .gz supported)
+--limit N              keep at most N names
+--stride N             keep every N-th corpus row
+--budget PER_100K      combined alert budget per 100,000 names (default 1000)
+--stress-per-class N   samples per stress class (default 1000)
+--seed N               stress-set seed (default 20261206)
+--format text|json     report format written to stdout
+--check PATH           compare with a benchmark; exit 1 on drift
 ```
 
-Write the alerts to JSON Lines at the same time:
-
-```bash
-dns-anomaly-detector analyze samples/demo.pcap --json alerts.jsonl
-```
-
-## Live capture
-
-List the capturable interfaces first:
-
-```bash
-dns-anomaly-detector interfaces
-```
+A trimmed run looks like this:
 
 ```text
-Wi-Fi  [Realtek 8852CE WiFi 6E PCI-E NIC]  (\Device\NPF_{...})
-Ethernet 2  [VirtualBox Host-Only Ethernet Adapter]  (\Device\NPF_{...})
+DNS detector audit
+==============================================================================
+names       49,999 (49,999 rows, 0 duplicates)
+budget      1,000 alerts per 100,000 names = 500 here, 250 per detector
+
+Real query names
+  entropy     shipped    entropy_threshold 3.60   2,134 alerts (4.27%, 1 in 23)
+              calibrated entropy_threshold 4.14   241 alerts (0.48%, 1 in 207)
+  tunneling   shipped    min_score 50     1,458 alerts (2.92%, 1 in 34)
+              calibrated min_score 91     108 alerts (0.22%, 1 in 463)
+  union       3,358 alerts shipped (6.72%)
+              346 alerts calibrated (0.69%)
 ```
 
-Then capture for two minutes:
+## The analyzer is still here
 
-```bash
-dns-anomaly-detector capture --iface "Wi-Fi" --duration 120 --json alerts.jsonl
-```
-
-On Windows, run the terminal **as Administrator**; Npcap restricts capture
-to elevated processes by default. On Linux and macOS, use `sudo` or grant the
-`CAP_NET_RAW` capability to the Python interpreter.
-
-Live capture supports an optional BPF filter and an event count limit:
-
-```bash
-dns-anomaly-detector capture --iface "Wi-Fi" --count 500 --bpf "udp port 53"
-```
-
-## Command reference
+The repository began as a passive DNS analyzer and still is one. The audit is a
+separate offline subcommand that reuses the detector code.
 
 | Command | Purpose |
 |---|---|
-| `dns-anomaly-detector analyze <file>` | Analyze a `.pcap` or `.pcapng` file |
-| `dns-anomaly-detector capture` | Capture and analyze live DNS traffic |
-| `dns-anomaly-detector interfaces` | List capturable interfaces |
-| `dns-anomaly-detector --version` | Print the version |
+| `dns-detector-audit audit` | Measure the name heuristics against a corpus |
+| `dns-detector-audit analyze <file>` | Analyze a `.pcap` or `.pcapng` capture |
+| `dns-detector-audit capture` | Capture and analyze live DNS traffic |
+| `dns-detector-audit interfaces` | List capturable interfaces |
 
-Common options:
+| Detector | Signal | Default trigger |
+|---|---|---|
+| `entropy` | Random-looking leading label (DGA) | length >= 12, entropy >= 3.6 bits/char, contains a digit |
+| `tunneling` | Long or encoded query shape | structural score >= `min_score` (50) |
+| `nxdomain` | Failed lookups per client | >= 20 responses and >= 60% NXDOMAIN in a 300 s window |
+| `beaconing` | Fixed-interval polling | >= 8 queries, coefficient of variation <= 0.15 |
 
-| Option | Description |
-|---|---|
-| `--config PATH` | Load a TOML configuration file |
-| `--json PATH` | Write alerts to a JSON Lines file |
-| `--min-severity LEVEL` | Hide alerts below `low`/`medium`/`high`/`critical` |
-| `--iface NAME` | Interface for live capture |
-| `--duration SECONDS` | Live capture duration (default 60) |
-| `--count N` | Stop after N DNS events |
-| `--bpf EXPR` | Custom capture filter |
+Every finding carries a 0-100 score, a severity level, and the evidence that
+produced it. Per-key cooldowns keep a persistent offender from flooding the
+output. Alerts are available as text or JSON Lines.
 
-## Configuration
+```bash
+python tools/generate_sample_pcap.py
+dns-detector-audit analyze samples/demo.pcap --json alerts.jsonl
+dns-detector-audit capture --iface "Wi-Fi" --duration 120
+```
 
-Copy `config.example.toml` to `config.toml` and pass it with `--config`:
+Live capture needs Npcap on Windows (or libpcap elsewhere) and elevated
+privileges. Analyze only traffic you own or are explicitly authorized to
+capture.
+
+Detection thresholds and scoring are documented in
+[docs/detection-methods.md](docs/detection-methods.md). The audit adds
+`min_score` as a configurable tunneling threshold:
 
 ```toml
-[detectors.entropy]
-enabled = true
-min_label_length = 12
-entropy_threshold = 3.6
-require_digit = true
-allowlist = ["google.com", "microsoft.com", "github.com"]
-
-[detectors.beaconing]
-min_samples = 8
-max_cv = 0.15
-min_interval = 5
-max_interval = 3600
+[detectors.tunneling]
+min_score = 50
 ```
-
-Every key is optional; missing values fall back to the defaults above.
-
-## Output format
-
-Each alert is one JSON object on its own line:
-
-```json
-{
-  "timestamp": 1700000600.02,
-  "detector": "beaconing",
-  "severity": "high",
-  "score": 100.0,
-  "title": "Regular beaconing to a single domain",
-  "description": "8 queries with a mean interval of 60.00s and CV 0.000.",
-  "src_ip": "192.168.1.12",
-  "qname": "update.beacon.example.org",
-  "evidence": {
-    "samples": 8,
-    "mean_interval": 60.0,
-    "stddev": 0.0,
-    "cv": 0.0,
-    "max_cv": 0.15
-  }
-}
-```
-
-## How it works
-
-```text
-pcap / live interface
-        |
-        v
-   parser.py  ──►  DnsEvent  ──►  detectors  ──►  Alert
-  (Scapy)          (models)       (entropy,        (console + JSONL)
-                                  tunneling,
-                                  nxdomain,
-                                  beaconing)
-```
-
-- `capture.py` reads capture files or streams packets from an interface.
-- `parser.py` normalizes DNS messages into `DnsEvent` objects.
-- `engine.py` feeds each event to every enabled detector.
-- `detectors/` contains the detection algorithms.
-- `reporting.py` renders alerts and writes JSON Lines.
 
 ## Project layout
 
 ```text
-dns-anomaly-detector/
-├── config.example.toml
+dns-detector-audit/
+├── data/
+│   ├── benchmark.json                  committed audit result
+│   └── corpus/
+│       ├── PROVENANCE.md               source, sampling, digest
+│       └── umbrella-top-1m-50k.csv.gz  49,999 real query names
 ├── docs/
-│   └── detection-methods.md
-├── samples/
-│   └── demo.pcap
-├── src/dns_anomaly_detector/
-│   ├── capture.py
-│   ├── cli.py
-│   ├── config.py
-│   ├── detectors/
-│   │   ├── base.py
-│   │   ├── beaconing.py
-│   │   ├── entropy.py
-│   │   ├── nxdomain.py
-│   │   └── tunneling.py
-│   ├── engine.py
-│   ├── models.py
-│   ├── parser.py
-│   └── reporting.py
+│   ├── detection-methods.md            detector scoring reference
+│   └── method.md                       audit method and validity
+├── samples/                            synthetic capture for the demo
+├── src/dns_detector_audit/
+│   ├── audit/
+│   │   ├── corpus.py                   deterministic corpus loader
+│   │   ├── signals.py                  shipped scoring paths + features
+│   │   ├── stress.py                   seeded labelled stress set
+│   │   ├── run.py                      calibration and report assembly
+│   │   └── report.py                   text rendering
+│   ├── detectors/                      entropy, tunneling, nxdomain, beaconing
+│   ├── capture.py  parser.py  engine.py
+│   └── cli.py  config.py  models.py  reporting.py
 ├── tests/
 └── tools/
-    └── generate_sample_pcap.py
 ```
 
 ## Development
 
 ```bash
 python -m pytest
+python -m ruff check .
+python -m ruff format --check .
 ```
 
-The suite covers packet parsing, every detector, threshold boundaries, and
-alert attribution. The demo capture can be regenerated deterministically:
+The suite covers the corpus loader, detector parity, threshold gating,
+determinism of the stress set, audit invariants, and benchmark drift. The demo
+capture can be regenerated deterministically:
 
 ```bash
 python tools/generate_sample_pcap.py --seed 7
 ```
 
-## Limitations and roadmap
+## Limitations
 
-- DNS over TCP is parsed when the message is present but stream reassembly is
-  not implemented.
-- The registrable-domain heuristic keeps the last two labels; it does not use
-  a public suffix list yet.
-- Detectors are stateless across runs; per-host baselines are planned.
-- Additional signals under consideration: rare TLDs, fast-flux answer sets,
-  and response-size anomalies.
+- The corpus is a query-volume list, not a random sample of the Internet. An
+  alert on a real name is not proof of a false positive; the name may be
+  legitimate infrastructure, malicious, or compromised.
+- Names are not traffic. No record types, clients, response codes, or timing
+  are observed. The corpus is scored as `A` queries, so the measured tunneling
+  rate is a lower bound for mixed-qtype traffic.
+- The stress set is synthetic. Recall numbers are conditional on a generator
+  that is documented but not derived from measured malware.
+- `nxdomain` and `beaconing` need a time-ordered event stream; they are not
+  covered by this audit.
+- The registrable-domain heuristic keeps the last two labels. It is adequate
+  for grouping, not for multi-label public suffixes.
+- Detectors are stateless across runs; per-host baselines are not implemented.
 
 ## Authorized use
 
 This tool is intended for monitoring networks you own or are explicitly
-authorized to assess. Capturing traffic without permission may violate law
-and organizational policy. You are responsible for how you deploy it.
+authorized to assess. Capturing traffic without permission may violate law and
+organizational policy. You are responsible for how you deploy it.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. The licence covers the code and the analysis, not the Cisco Umbrella data.
+See [LICENSE](LICENSE).

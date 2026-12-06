@@ -1,8 +1,9 @@
-"""Command-line interface for the DNS anomaly detector."""
+"""Command-line interface for the DNS detector audit."""
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from collections import Counter
@@ -11,6 +12,16 @@ from pathlib import Path
 from scapy.interfaces import get_if_list
 
 from . import __version__
+from .audit import (
+    DEFAULT_BUDGET_PER_100K,
+    DEFAULT_STRESS_PER_CLASS,
+    CorpusError,
+    compare_report,
+    format_text,
+    load_corpus,
+    run_audit,
+)
+from .audit.stress import DEFAULT_SEED
 from .capture import DEFAULT_BPF, events_from_live, events_from_pcap
 from .config import AppConfig, load_config
 from .detectors import (
@@ -43,6 +54,7 @@ def _build_engine(config: AppConfig) -> DetectionEngine:
                 max_label_length=config.tunneling.max_label_length,
                 max_labels=config.tunneling.max_labels,
                 suspicious_qtypes=tuple(config.tunneling.suspicious_qtypes),
+                min_score=config.tunneling.min_score,
                 cooldown=config.tunneling.cooldown,
             )
         )
@@ -92,16 +104,17 @@ def _add_common_options(parser: argparse.ArgumentParser) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="dns-anomaly-detector",
+        prog="dns-detector-audit",
         description=(
-            "Detect suspicious DNS behavior such as DGA domains, tunneling, "
-            "NXDOMAIN bursts and periodic beaconing."
+            "Audit the DNS name detectors against real query names, and "
+            "detect suspicious behavior in captures or live traffic."
         ),
         epilog=(
             "Examples:\n"
-            "  dns-anomaly-detector analyze samples/demo.pcap\n"
-            '  dns-anomaly-detector capture --iface "Wi-Fi" --duration 60\n'
-            "  dns-anomaly-detector interfaces"
+            "  dns-detector-audit audit --check data/benchmark.json\n"
+            "  dns-detector-audit analyze samples/demo.pcap\n"
+            '  dns-detector-audit capture --iface "Wi-Fi" --duration 60\n'
+            "  dns-detector-audit interfaces"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -134,6 +147,56 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common_options(capture)
 
     subparsers.add_parser("interfaces", help="list capture interfaces")
+
+    audit = subparsers.add_parser(
+        "audit",
+        help="measure the name heuristics against a corpus of real query names",
+    )
+    audit.add_argument(
+        "--corpus",
+        type=Path,
+        default=Path("data/corpus/umbrella-top-1m-50k.csv.gz"),
+        help="query-name corpus (CSV or one name per line, .gz supported)",
+    )
+    audit.add_argument("--limit", type=int, default=None, help="keep at most N names")
+    audit.add_argument(
+        "--stride", type=int, default=1, help="keep every N-th corpus row"
+    )
+    audit.add_argument(
+        "--budget",
+        type=int,
+        default=DEFAULT_BUDGET_PER_100K,
+        metavar="PER_100K",
+        help=(
+            "combined alert budget per 100,000 names, split across both "
+            f"detectors (default: {DEFAULT_BUDGET_PER_100K})"
+        ),
+    )
+    audit.add_argument(
+        "--stress-per-class",
+        type=int,
+        default=DEFAULT_STRESS_PER_CLASS,
+        help="samples per class in the labelled stress set",
+    )
+    audit.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help=f"stress-set seed (default: {DEFAULT_SEED})",
+    )
+    audit.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="report format written to stdout",
+    )
+    audit.add_argument(
+        "--check",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="compare against a committed benchmark; exit 1 on drift",
+    )
     return parser
 
 
@@ -191,6 +254,40 @@ def _iter_alerts(
     yield from engine.close()
 
 
+def _run_audit(args: argparse.Namespace) -> int:
+    try:
+        corpus = load_corpus(args.corpus, limit=args.limit, stride=args.stride)
+        report = run_audit(
+            corpus,
+            budget_per_100k=args.budget,
+            stress_per_class=args.stress_per_class,
+            seed=args.seed,
+        )
+    except (CorpusError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.check is not None:
+        try:
+            differences = compare_report(report, args.check)
+        except (OSError, ValueError) as exc:
+            print(f"error: cannot read benchmark: {exc}", file=sys.stderr)
+            return 2
+        if differences:
+            print(f"benchmark drift against {args.check}:", file=sys.stderr)
+            for item in differences:
+                print(f"  {item}", file=sys.stderr)
+            return 1
+        print(f"benchmark ok: {args.check}")
+        return 0
+
+    if args.format == "json":
+        print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
+    else:
+        print(format_text(report))
+    return 0
+
+
 def _list_interfaces() -> list[str]:
     """Return capturable interfaces, using friendly Windows labels when possible."""
     devices = list(get_if_list())
@@ -231,6 +328,9 @@ def main(argv: list[str] | None = None) -> int:
         for line in _list_interfaces():
             print(line)
         return 0
+
+    if args.command == "audit":
+        return _run_audit(args)
 
     try:
         config = load_config(args.config)

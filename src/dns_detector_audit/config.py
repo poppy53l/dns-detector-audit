@@ -35,6 +35,7 @@ class TunnelingConfig:
     suspicious_qtypes: list[str] = field(
         default_factory=lambda: ["TXT", "NULL", "ANY", "AXFR", "IXFR"]
     )
+    min_score: float = 50.0
     cooldown: float = 600.0
 
 
@@ -102,6 +103,7 @@ def _tunneling(data: dict[str, Any]) -> TunnelingConfig:
                 "suspicious_qtypes", ["TXT", "NULL", "ANY", "AXFR", "IXFR"]
             )
         ],
+        min_score=float(data.get("min_score", 50.0)),
         cooldown=float(data.get("cooldown", 600.0)),
     )
 
