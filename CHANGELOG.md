@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- Package metadata now marks the project as Beta rather than Alpha, matching
+  the 2.0.0 command set, and links the repository and issue tracker.
+
 ## 2.0.0 - 2026-12-06
 
 ### Added
